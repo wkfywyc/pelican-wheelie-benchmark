@@ -12,6 +12,7 @@ candidate*.html
 *.png
 *.svg
 !docs/judge-card.html
+!assets/social-preview.png
 
 # Local scoring records (fill the template instead) / 本地评分记录
 results.csv
