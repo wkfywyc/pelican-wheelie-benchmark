@@ -1,0 +1,4 @@
+Create a single-file HTML page with an SVG rendering a seamlessly looping 2D
+animation: a pelican riding a bicycle at speed. It is still a complete bicycle,
+but only the rear wheel touches the ground; the front wheel is airborne and
+oscillates up and down.

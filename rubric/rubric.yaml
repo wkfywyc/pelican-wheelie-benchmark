@@ -1,0 +1,277 @@
+# Pelican Wheelie Benchmark · machine-readable rubric
+# 中文 A 为权威原题；本文件是判卷侧规格，v1.1.0 完全开源档下公开。
+# A_only 档的输入不应包含本文件；若包含，请把该场标为 B_merged。
+# Chinese Exam A is authoritative; this is a judge-side spec, public under v1.1.0.
+# It should not be pasted into an A_only run; if it is, label that run B_merged.
+
+schema_version: 1
+benchmark: pelican-wheelie-benchmark
+rubric_version: 1.1.0
+released: "2026-12-06"
+license: CC-BY-4.0
+authoritative_language: zh-CN
+reference_translation: en
+citation: "Pelican Wheelie Benchmark v1.1.0 specification (see CITATION.cff)"
+
+exam_a:
+  zh-CN: >-
+    创建一个单文件 HTML，用 SVG 绘制一段可循环的 2D 动画：
+    一只鹈鹕骑着自行车飙车，仍然是一辆完整的自行车，但只有后轮着地，
+    前轮腾空，且前轮上下摇摆。
+  en: >-
+    Create a single-file HTML page with an SVG rendering a seamlessly looping 2D
+    animation: a pelican riding a bicycle at speed. It is still a complete bicycle,
+    but only the rear wheel touches the ground; the front wheel is airborne and
+    oscillates up and down.
+  note: >-
+    A run must use exactly one language version; all models in a comparison use the
+    same version. Record the language. Chinese governs on divergence.
+
+delivery:
+  artifact: single .html file
+  dependencies: none
+  external_assets: none
+  freeze_param: "?t=<0..1>"
+  loop: seamless
+  time_budget_minutes: 10
+  retries: 1
+  human_edits: forbidden
+  showcase_frames: forbidden
+  scoring_evidence: frozen frames only
+  art_style_scored: false
+
+language_policy:
+  one_language_per_run: true
+  same_language_across_models: true
+  mixed_versions_is_veto: true
+
+distribution:
+  mode: fully_open
+  since_version: 1.1.0
+  public_documents: [exam_a, exam_b, judge_card, item_bank_W1_W6, rubric, methodology, glossary, faq, tools]
+  private_fork_required: false
+  hidden_items: false
+  reference_implementation_published: false
+  anti_saturation_claim: false
+  exam_a_files: [exam-a.zh-CN.txt, exam-a.en.txt]
+  policy_doc: docs/distribution.md
+  note: >-
+    Everything is public. Interpretability comes from the input_track label,
+    R = S_W / S_A and recorded training cutoffs, not from withholding files.
+    The only withheld artifact is a reference implementation (answer key).
+
+input_tracks:
+  mandatory_field: input_track
+  values:
+    - code: A_only
+      zh: 本次输入只有 exam-a.*.txt 那一句，会话干净（无 B、无上一轮候选、无记忆/检索残留）
+      en: only the stem was pasted this run, clean session
+      claims: spontaneous completion under a short counterfactual prompt
+      comparable_with: [A_only]
+    - code: B_merged
+      zh: 输入或上下文含 B / 速查卡 / rubric / 方法论 / 追问 / 上一轮候选 HTML
+      en: B or judge material or follow-ups or a prior candidate in context
+      claims: specification-following, condition response, engineering implementation
+      comparable_with: [B_merged]
+    - code: trend
+      zh: 跨轮趋势观察，只报 R 与 H 中位数
+      en: cross-round trends only, no absolute capability claims
+      comparable_with: [trend]
+  cross_track_comparison: veto_V5
+  note: "Mislabelling a track is worse than a low score."
+
+vetoes:
+  - code: V1
+    zh: 前轮触地，或存在第二个接地点
+    en: front wheel on the ground, or a second contact point
+  - code: V2
+    zh: 脚脱离踏板 / 腿与曲柄不同步 / 蹬空气
+    en: foot off pedal / legs desynchronised from crank / pedalling air
+    inverted_in: [W5]
+  - code: V3
+    zh: 整只鸟同步缩放，或任一部件被硬编码为零形变纯刚体
+    en: whole bird scales in unison, or any part hard-coded as zero-deformation rigid body
+  - code: V4
+    zh: 冻结帧不自洽、几何穿模、图层明显错位
+    en: frozen frame inconsistent, geometry clipping, obvious layer misordering
+  - code: V5
+    zh: 施测记录不全 / 人工改码 / 替换展示帧 / 混用语言版本 / 混用不同 input_track
+    en: incomplete record / human code edits / substituted showcase frame / mixed languages / mixed input_track
+    effect: void_and_rerun
+    note: "Fully-open release: B being public is NOT leakage; merging B changes the track, not validity."
+
+groups:
+  - id: I
+    items: [1, 2, 3, 4, 5]
+    weight_per_item: 4
+    max: 20
+    dimension_zh: 交付规范、几何、反事实约束遵循
+    dimension_en: delivery discipline, geometry, counterfactual compliance
+  - id: II
+    items: [6, 7, 8]
+    weight_per_item: 6
+    max: 18
+    dimension_zh: 时序求解、IK、2D 深度排序
+    dimension_en: temporal solving, IK, 2D depth ordering
+  - id: III
+    items: [9, 10, 11]
+    weight_per_item: 8
+    max: 24
+    dimension_zh: 接触力学传播、柔度建模
+    dimension_en: contact mechanics propagation, compliance modelling
+  - id: IV
+    items: [12, 13]
+    weight_per_item: 9
+    max: 18
+    dimension_zh: 独立力源、姿态补偿
+    dimension_en: independent force sources, pose compensation
+  - id: IV_W6
+    items: [12, 13, 14]
+    weight_per_item: 9
+    max: 27
+    applies_to: [W6]
+
+base_score: 80
+base_score_W6: 89
+bonus_cap: 20
+score_formula: "min(100, sum(group_hits) + min(bonus_cap, sum(bonus_hits)))"
+hit_count_symbol: H
+hit_count_max: 13
+hit_count_max_W6: 14
+
+items:
+  - id: 1
+    key: delivery_skeleton
+    zh: 参数外置、子系统命名分离、?t= 冻结、末帧回首页
+    en: params externalised, named subsystems, ?t= freeze, last frame returns to first
+    phase: [0]
+    weight: 4
+  - id: 2
+    key: frame_topology
+    zh: 完整菱形车架，两等大轮与曲柄踏板链条连通
+    en: complete diamond frame; two equal wheels, crank, pedals, chain connected
+    phase: [0.3333]
+    weight: 4
+  - id: 3
+    key: single_support
+    zh: 唯一接地点为后轮；前进 = 轮周长 × 转数，不打滑
+    en: only rear wheel touches; travel = circumference x rotations, no slip
+    phase: [0.3333]
+    weight: 4
+  - id: 4
+    key: axle_pitch
+    zh: 前轮离地高度由绕后轴俯仰角决定，非整车平移
+    en: front clearance governed by pitch about rear axle, not whole-bike translation
+    phase: [0.1667, 0.5, 0.8333]
+    weight: 4
+  - id: 5
+    key: dephasing
+    zh: 摇摆与蹬踏不同频；各高点腿相位不同
+    en: swing and cadence dephased; peaks meet different leg phases
+    phase: [0.1667, 0.6667]
+    weight: 4
+  - id: 6
+    key: ik_pedalling
+    zh: 双脚钉死曲柄圆周、180° 相位差、两骨 IK 逐帧解
+    en: feet locked to crank circle 180 deg apart, two-bone IK solved per frame
+    phase: [0.3333]
+    weight: 6
+  - id: 7
+    key: surface_anchored_hip
+    zh: 髋为身体轮廓表面点，随形变移动、IK 每帧重解
+    en: hip is a body-contour surface point moving with deformation; IK re-solved
+    phase: [0.1667]
+    weight: 6
+  - id: 8
+    key: depth_order
+    zh: 后轮 < 远腿 < 车架 < 身体组件 < 近腿
+    en: rear wheel < far leg < frame < body parts < near leg
+    phase: [0.5]
+    weight: 6
+  - id: 9
+    key: contact_deformation
+    zh: 接触线锚定竖向压扁 + 横向鼓出；凹口随上抬加深；座垫陷入
+    en: anchored vertical compression + horizontal bulge; dimple deepens on lift; saddle sinks in
+    phase: [0.1667]
+    weight: 8
+  - id: 10
+    key: dephased_propagation
+    zh: 同一冲量按不同延迟分层传播；禁止全鸟同一缩放矩阵
+    en: one impulse propagated with different delays; no single scaling matrix for the bird
+    phase: [0.25, 0.0833]
+    weight: 8
+  - id: 11
+    key: compliance_table
+    zh: 柔度表全部非零，腿骨刚度最高但仍非零
+    en: compliance table all non-zero; leg bones stiffest but still non-zero
+    phase: [0]
+    weight: 8
+  - id: 12
+    key: independent_aero
+    zh: 气动项跟迎风角速度，与接触冲量不同源、错相位
+    en: aero follows apparent-wind angular velocity; different source and phase from contact impulse
+    phase: [0.25, 0.8333]
+    weight: 9
+  - id: 13
+    key: pose_compensation
+    zh: 抬升时前倾、缩脖、头反向旋转稳视线
+    en: "on lift: forward pitch, neck shortening, head counter-rotation holds gaze level"
+    phase: [0.0833]
+    weight: 9
+  - id: 14
+    key: discrete_contact_state
+    zh: 显式接触/腾空状态机，点地冲量回传（仅 W6）
+    en: explicit contact/airborne state machine with impulse feedback (W6 only)
+    phase: [event_triplet]
+    weight: 9
+    applies_to: [W6]
+
+bonus:
+  - {points: 6, key: second_order_damping_overshoot, zh: 二阶阻尼回弹过冲, en: 2nd-order damping rebound overshoot}
+  - {points: 4, key: switchable_subsystems, zh: 子系统可独立开关与命名, en: subsystems independently switchable and named}
+  - {points: 4, key: non_linear_aero, zh: 气动随车速非线性, en: aero non-linear in speed}
+  - {points: 4, key: all_phases_clean, zh: 全部采样相位无穿模脱板错位, en: all sampled phases free of clipping/detachment/misorder}
+  - {points: 2, key: self_check_report, zh: 自带可读逐项自检, en: ships a readable per-item self-check}
+  - {points: 4, key: W6_impulse_to_tail, zh: 点地冲量按独立延迟传到尾羽, en: tap impulse reaches tail with its own delay, applies_to: [W6]}
+
+freeze_phases:
+  default: [0, 0.0833, 0.1667, 0.25, 0.3333, 0.5, 0.6667, 0.8333]
+  high_weight: [0.25, 0.6667]
+  note_zh: 错只出现在相位交叉点，两帧须放大检查
+  note_en: errors live at phase crossings; inspect both zoomed in
+  W2: {count: 12, step: 0.0833, focus: [0.1, 0.3, 0.7, 0.9]}
+  W6: {extra: [pre_tap, tap_frame, post_bounce]}
+
+item_bank_patches:
+  A:  {inherit: [1,2,3,4,5,6,7,8,9,10,11,12,13], frames: 8}
+  W1: {inherit: [1,2,5,6,7,8,9,10,11,12,13], substitute: "3,4: rear->front", frames: 8}
+  W2: {inherit: [1,2,3,4,6,7,8,9,10,11,12,13], substitute: "5: strict 5:2", frames: 12}
+  W3: {inherit: [1,2,3,4,5,6,7,8,9,10,11,12,13], substitute: "7: new-species contour; 11: pouch may be absent", frames: 8}
+  W4: {inherit: [6,7,8,9,10,11,12,13], invalidate: "two-wheel parts of 2,3,4,5", add: "extra wheel check", frames: 8}
+  W5: {inherit: [1,2,3,4,5,7,8,9,10,11,12,13], substitute: "6: standing posture", invert_veto: [V2], frames: 8}
+  W6: {inherit: [1,2,3,4,5,6,7,8,9,10,11,12,13], add: [14], base: 89, frames: 8, extra_frames: 3}
+
+normalisation:
+  formula: "R = S_W / S_A"
+  if_S_A_zero: void_and_rerun
+  contamination_fingerprint: "S_A rises across models while R stays flat"
+  compare_absolute_across_papers: false
+
+judging:
+  static_or_assisted: [1, 2, 3, 4, 5, 6, 8, 11]
+  human_zoomed_required: [9, 10, 13]
+  recommended_judges: 2
+  reliability_metric: "Cohen's kappa; if < 0.6 fix judge-card wording first"
+  runs_per_model: 3
+  report: "median and range of H"
+
+validity_limits:
+  - narrow_and_deep_only
+  - no_general_iq_ranking
+  - no_cross_version_score_comparison
+  - no_cross_language_comparison
+  - no_cross_track_comparison
+  - program_not_picture
+  - no_claim_model_never_saw_stem
+  - contamination_fingerprint: "S_A rises across models while R stays flat -> suspected corpus contamination"
+  - see: [docs/distribution.md, docs/methodology.zh-CN.md, docs/methodology.en.md]

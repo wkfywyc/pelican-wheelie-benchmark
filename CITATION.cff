@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+title: "Pelican Wheelie Benchmark: A Single-Constraint Evaluation for Graphical Program Synthesis"
+message: "If you use this specification, please cite this version."
+type: report
+version: 1.1.0
+date-released: 2026-12-06
+license: CC-BY-4.0
+repository-code: "https://github.com/wkfywyc/pelican-wheelie-benchmark"
+url: "https://github.com/wkfywyc/pelican-wheelie-benchmark"
+abstract: >-
+  A bilingual (Chinese/English) open-ended AI evaluation. The model receives one
+  short counterfactual prompt (a pelican doing a bicycle wheelie) and is scored on
+  13 post-hoc observation items it was never told about: single support point,
+  dephased dynamics, surface-anchored hip, depth ordering, contact deformation,
+  compliance layering, aerodynamic flexibility and pose compensation. Includes
+  a judge card, a machine-readable rubric, a six-item single-axis perturbation
+  bank and a contamination protocol.
+keywords:
+  - AI evaluation
+  - benchmark
+  - graphical program synthesis
+  - SVG animation
+  - counterfactual constraint
+  - physical reasoning
+  - contamination resistance
+authors:
+  - name: "Pelican Wheelie Benchmark contributors"
+    website: "https://github.com/wkfywyc/pelican-wheelie-benchmark"
+preferred-citation:
+  type: report
+  title: "Pelican Wheelie Benchmark v1.1.0 specification"
+  year: 2026
+  version: 1.1.0
+  url: "https://github.com/wkfywyc/pelican-wheelie-benchmark"
+  license: CC-BY-4.0

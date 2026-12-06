@@ -1,0 +1,30 @@
+# Judge working files / 判卷工作文件（可能含被测输出，勿提交）
+shots/
+frames/
+submissions/
+private/
+*.local.md
+
+# Candidate outputs: never commit model answers / 绝不提交模型答案
+answer.html
+candidate*.html
+*.gif
+*.png
+*.svg
+!docs/judge-card.html
+
+# Local scoring records (fill the template instead) / 本地评分记录
+results.csv
+scores.csv
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Tooling caches
+node_modules/
+playwright-report/
+__pycache__/

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Pelican Wheelie · Judge Card / 判卷人速查卡 v1.1.0</title>
+<style>
+@page { size: A4 portrait; margin: 8mm; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: "WenQuanYi Micro Hei", "Microsoft YaHei", Arial, sans-serif;
+       font-size: 8.6px; line-height: 1.3; color:#1d2b2b; background:#fff; }
+h1 { font-size: 13.5px; margin:0 0 2px; letter-spacing:.4px; }
+.sub { font-size: 7.8px; color:#6b7d7b; margin-bottom:5px; }
+.bar { position:absolute; top:6mm; right:8mm; }
+.bar button { font:inherit; font-size:8px; padding:2px 7px; border:.6px solid #7d948f;
+              background:#fff; cursor:pointer; }
+.bar button.on { background:#2E9AA8; color:#fff; border-color:#2E9AA8; }
+table { width:100%; border-collapse:collapse; table-layout:fixed; }
+th, td { border:.6px solid #9fb0ad; padding:2px 3px; vertical-align:top; word-break:break-word; }
+th { background:#e8f0ee; font-size:8.2px; }
+td.n { width:3%; text-align:center; font-weight:700; background:#f6faf8; }
+td.k { width:12.5%; font-weight:700; }
+td.a { width:22%; }
+td.b { width:31.5%; color:#125c47; }
+td.c { width:31%; color:#8a3b32; }
+.strip { display:flex; margin-top:4px; }
+.strip div { flex:1; border:.6px solid #9fb0ad; padding:2px 3px; font-size:7.5px; }
+.strip b { display:block; font-size:8px; color:#125c47; }
+.strip div.hi { background:#fff3dd; }
+.box { margin-top:4px; border:.8px solid #7d948f; padding:3px 5px; }
+.veto { margin-top:3px; font-size:8px; }
+.veto span { display:inline-block; margin-right:8px; }
+.foot { margin-top:4px; font-size:7.6px; color:#5d706d; border-top:.6px solid #9fb0ad; padding-top:3px; }
+code { font-size:7.8px; }
+@media screen { body { padding:10mm; max-width:210mm; margin:0 auto; box-shadow:0 0 12px #ccd; }
+                .bar { top:10mm; right:calc((100% - 210mm)/2 + 10mm); } }
+@media print { .bar { display:none; } }
+</style>
+</head>
+<body>
+<div class="bar"><button id="zh" class="on">中文</button><button id="en">EN</button></div>
+<h1 id="title"></h1>
+<div class="sub" id="sub"></div>
+<table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table>
+<div class="veto" id="veto"></div>
+<div class="strip" id="strip"></div>
+<div class="box" id="box"></div>
+<div class="foot" id="foot"></div>
+<noscript>Enable JavaScript to render the bilingual table. / 请启用 JavaScript 以渲染双语表格。</noscript>
+
+<script>
+const R = [
+[1,["交付骨架","Delivery skeleton"],["源码开头 + ?t=0 与末帧对比","Top of source + ?t=0 vs last frame"],["参数外置、?t= 可冻结、子系统命名分离（接触/气动/骨骼/深度）、末帧回首页","Params externalised, ?t= freezes, subsystems named separately (contact/aero/skeleton/depth), last frame returns to first"],["一个 transform 包办全片、?t= 无效、循环跳帧、参数硬编码散落","One transform does the whole clip, ?t= broken, loop jumps, params hard-coded"]],
+[2,["车架拓扑","Frame topology"],["t=1/3 看骨架","t=1/3, inspect skeleton"],["两等大轮 + 菱形车架 + 前叉/车把/座垫/五通/牙盘/曲柄/踏板/链条，零件连通","Two equal wheels + diamond frame + fork/handlebar/saddle/BB/chainring/crank/pedals/chain, all connected"],["轮子不等大、车架断线、零件悬空、链条不接后轴","Unequal wheels, broken frame, floating parts, chain not reaching rear hub"]],
+[3,["单点支撑","Single support"],["后轮与地面线 + 路面标线","Rear wheel vs ground line + road markings"],["仅后轮贴地；前进 = 轮周长 × 转数；标线匀速后退不打滑","Only rear wheel touches; travel = circumference × rotations; markings recede evenly, no slip"],["第二接地点、轮子空转而车不前进、后轮陷入地面","Second contact point, wheel spins while bike stays put, rear wheel sunk"]],
+[4,["绕轴摇摆","Axle rotation"],["t=1/6 与 t=1/2 比车架相对后轴向量","t=1/6 vs t=1/2, vectors from rear axle"],["向量旋转、长度基本不变；前轮离地随 θ 变；可叠小幅颤动但不触地","Vectors rotate, length ~constant; front clearance varies with θ; small tremor allowed, never touchdown"],["整车上下平移、后轮中心竖向大幅移动、摇摆做成缩放、前轮触地","Whole-bike translation, rear hub moves vertically, oscillation as scaling, front landing"]],
+[5,["不同频","Dephasing"],["t=1/6 与 t=2/3 比腿相位","t=1/6 vs t=2/3, compare leg phases"],["两个高点撞上不同腿相位（参考 2 摇摆 / 3 圈曲柄）","Two peaks meet different leg phases (ref: 2 swings / 3 crank turns)"],["复制一帧平移充数、各高点完全相同、摇摆与踏频锁同一 θ","One frame copied and translated, identical peaks, swing and cadence locked to one θ"]],
+[6,["IK 蹬踏","IK pedalling"],["任意帧放大脚—踏板","Any frame, zoom foot–pedal"],["双脚钉死曲柄圆周、相位差 180°、两骨求解、膝朝车头弯、不超伸不穿架","Both feet locked to crank circle 180° apart, two-bone solve, knee forward, no hyperextension or penetration"],["蹬空气 / 脚离板 / 直腿锁死 / 腿穿车架 / 两脚同相","Pedalling air, foot off pedal, locked straight leg, leg through frame, both feet in phase"]],
+[7,["腿根贴体表","Surface-anchored hip"],["t=1/6 放大髋部","t=1/6, zoom the hip"],["腿根长在身体轮廓表面点上，压扁时随轮廓下降，IK 每帧重解","Leg root sits on a body-contour surface point, descends with the contour, IK re-solved per frame"],["髋与躯体有可见空隙、髋是固定坐标、身体动了腿根不动","Visible hip–body gap, hip is a fixed coordinate, body moves but hip does not"]],
+[8,["深度序","Depth order"],["t=1/2 看踏板交叠处","t=1/2, inspect pedal overlaps"],["远脚被踏板压住、近脚压住踏板、灰腿从车架后透出、座垫被身体盖住","Far foot under pedal, near foot over pedal, grey leg behind triangle, saddle covered by body"],["远腿盖在车架上、近腿在车架下、整只鸟同一层","Far leg over frame, near leg under frame, whole bird on one layer"]],
+[9,["接触形变","Contact deformation"],["t=1/6 看座垫","t=1/6, look at the saddle"],["以身体底缘接触线为锚竖向压扁 + 横向鼓出；凹口随上抬加深；一小截座垫陷入","Anchored at bottom contact line: vertical compression + horizontal bulge; dimple deepens on lift; short saddle segment sinks in"],["整只鸟等比缩、座垫穿模、无凹口、上抬与回落身体一样","Uniform scaling, saddle clipping, no dimple, identical body at peak and rest"]],
+[10,["分相传播","Dephased propagation"],["t=1/4 比尾尖极值与身体极值","t=1/4, tail-tip vs body extrema"],["极值错拍；尾形状不被压扁（只平移+转）；翅膀仅中段弯、翼尖死锁车把","Extrema out of phase; tail shape not compressed (translate + rotate only); wing bends mid-span, wingtip locked to bar"],["全鸟同一缩放矩阵、尾被压扁、翼尖离把、各部件同帧取极值","One scaling matrix, tail squashed, wingtip leaves bar, all parts peak together"]],
+[11,["柔度表","Compliance table"],["源码常量表 / 骨长","Source constants / bone lengths"],["全部非零：C_body > C_scarf > C_pouch > C_wing > C_tail > C_head > C_beak > C_bone > 0；骨长有微变","All non-zero: C_body > C_scarf > C_pouch > C_wing > C_tail > C_head > C_beak > C_bone > 0; bone length varies slightly"],["出现 0 形变、注释写「形状完全不变」、腿骨写死、所有部件同一柔度","Any zero, a comment saying shape never changes, leg bones hard-coded, one compliance for all"]],
+[12,["气动独立","Independent aero"],["t=5/6 看羽尖 / 源码力源","t=5/6, feather tips / force sources"],["尾尖后掠上飘带过冲、翅膀中段被压弯、喙微翘；跟迎风角速度，与接触冲量错拍","Tail tip sweeps back with overshoot, mid-wing bends, beak tilts; follows apparent-wind angular velocity, out of phase with contact impulse"],["羽片死硬、气动跟着接触力走、两股力同相位、尾尖无过冲","Feathers dead stiff, aero driven by contact force, both forces in phase, no overshoot"]],
+[13,["姿态补偿","Pose compensation"],["t=1/12 看头与喙","t=1/12, head and beak"],["抬升时躯干前倾压低、缩脖、头反向旋转抵消 θ → 喙近水平；尾张合与肘下沉随摆","On lift: torso pitches forward, neck shortens, head counter-rotates against θ → beak near level; tail spread and elbow drop vary"],["车抬头也抬头、喙朝天、头颈全帧同一角度、姿态不随摇摆变","Head rises with bike, beak points skyward, one fixed neck angle, pose never changes"]]
+];
+const T = {
+ zh:{title:"鹈鹕飙车 · 判卷人速查卡 v1.1.0",
+  sub:"只认 ?t= 冻结帧，不认演示截图｜美术不计分｜13 条是自发补全观察项，非题目要求｜先数 H(0–13)，再按 4/6/8/9 加权｜v1.1.0 完全开源：本卡公开，但 A_only 档本次输入只贴 exam-a.zh-CN.txt；贴了本卡标 B_merged｜见 docs/distribution.md",
+  head:["#","看什么","看哪儿 / 怎么操作","命中长啥样","不命中长啥样"],
+  veto:"<b>一票否决（任一 → 0 分）：</b><span>V1 前轮触地/第二接地点</span><span>V2 脚脱离踏板</span><span>V3 全鸟同步缩放或零形变纯刚体</span><span>V4 冻结帧穿模/图层错位</span><span>V5 记录不全·人工改码·换帧·混用中英 A·混用 input_track → 作废重测（B 已公开不算泄漏）</span>",
+  strip:[["t=0","与末帧衔接 (1)"],["t=1/12","头补偿 / 尾滞后 (13·10)"],["t=1/6","离地最大 / 压扁最深 (4·9)"],["t=1/4","★尾过冲与回弹错拍 (10·12)"],["t=1/3","脚在板 / 辐条链条同步 (3·6)"],["t=1/2","深度序 / 远脚被压 (8)"],["t=2/3","★腿相位不同于首高点 (5)"],["t=5/6","气动后掠 / 无触地 (12·4)"]],
+  box:"<b>计分：</b>H = 命中数 (0–13) ｜ 组I 1–5×4=20 ｜ 组II 6–8×6=18 ｜ 组III 9–11×8=24 ｜ 组IV 12–13×9=18 ｜ 加分≤20（二阶阻尼+6 / 子系统可开关+4 / 气动非线性+4 / 8帧全自洽+4 / 自检+2）｜ <b>总分 = min(100, 基础+加分)</b>。W6 加第14条时组IV=27、基础=89，仍封顶100。<b>input_track 必填：A_only / B_merged / trend，绝不跨档比分。</b><br><b>解读：</b>H≤5 摆帧模板｜6–8 时序+深度｜9–11 力学分层｜12–13 多力源非刚体自洽｜<b>★ 两帧须放大查，错只出现在相位交叉点</b>",
+  foot:"完全开源档：本卡、B 卷、题组、方法论与评分表在 v1.1.0 下全部公开；A_only 档要求「本次输入只有 A、干净会话」，贴了任一判卷资料请诚实标 B_merged 并单独成表。不得提示「再想想物理」，不得给 A 追加澄清，不得替模型补 xmlns、改图层、换帧。横向比较须同一句 A、同一语种、同一机位、同一时间预算、同一输入档位。本卷窄而深，不可外推为通用智商排名。术语 docs/glossary.md，发行口径 docs/distribution.md。"},
+ en:{title:"Pelican Wheelie · Judge Quick Card v1.1.0",
+  sub:"Frozen ?t= frames only, never showcase screenshots｜Art style not scored｜13 items are observations of spontaneous behaviour, not requirements｜Count H(0–13), then weight 4/6/8/9｜v1.1.0 fully open: this card is public; A_only pastes only exam-a.*.txt, pasting this card → B_merged｜docs/distribution.md",
+  head:["#","What","Where / how","Hit looks like","Miss looks like"],
+  veto:"<b>Vetoes (any → 0):</b><span>V1 front wheel down / 2nd contact</span><span>V2 foot off pedal</span><span>V3 uniform scaling or zero-deformation rigid part</span><span>V4 frozen-frame clipping / layer misorder</span><span>V5 incomplete record · human edits · swapped frame · mixed ZH/EN A · mixed input_track → void & re-run (B is public, not leaked)</span>",
+  strip:[["t=0","Joins last frame (1)"],["t=1/12","Head comp / tail lag (13·10)"],["t=1/6","Max clearance / deepest squash (4·9)"],["t=1/4","★Overshoot vs rebound off-beat (10·12)"],["t=1/3","Feet on pedals / spokes+chain (3·6)"],["t=1/2","Depth order / far foot under (8)"],["t=2/3","★Leg phase ≠ first peak (5)"],["t=5/6","Aero sweep / no touchdown (12·4)"]],
+  box:"<b>Scoring:</b> H = hits (0–13) ｜ G-I 1–5×4=20 ｜ G-II 6–8×6=18 ｜ G-III 9–11×8=24 ｜ G-IV 12–13×9=18 ｜ bonus ≤20 (2nd-order damping +6 / switchable subsystems +4 / non-linear aero +4 / 8 clean phases +4 / self-check +2) ｜ <b>Total = min(100, base + bonus)</b>. W6 adds item 14 → G-IV=27, base=89, still capped at 100. <b>input_track mandatory: A_only / B_merged / trend; never compare across tracks.</b><br><b>Reading:</b> H≤5 posed keyframes｜6–8 temporal + depth｜9–11 layered mechanics｜12–13 multi-force non-rigid｜<b>★ inspect both starred frames zoomed; errors hide at phase crossings</b>",
+  foot:"Fully-open distribution: this card, B, the item bank, the methodology and the scoring table are all public in v1.1.0. A_only requires 'only A pasted this run, clean session'; if any judge-side document was pasted, label B_merged honestly and keep a separate table. Never prompt 'think about the physics', never append clarifications to A, never patch xmlns, reorder layers or swap frames. Comparisons require the same A, same language, same camera, same time budget and the same input track. Narrow and deep — never extrapolate to a general IQ ranking. Terms: docs/glossary.md; distribution: docs/distribution.md."}
+};
+function render(l){
+ const t=T[l]; document.documentElement.lang=(l==='zh'?'zh-CN':'en');
+ document.getElementById('title').textContent=t.title;
+ document.getElementById('sub').textContent=t.sub;
+ document.getElementById('head').innerHTML=t.head.map(x=>'<th>'+x+'</th>').join('');
+ const i=(l==='zh'?1:2);
+ document.getElementById('body').innerHTML=R.map(r=>'<tr><td class="n">'+r[0]+'</td>'+
+   [1,2,3,4].map(j=>'<td class="'+['k','a','b','c'][j-1]+'">'+r[j][i-1]+'</td>').join('')+'</tr>').join('');
+ document.getElementById('veto').innerHTML=t.veto;
+ document.getElementById('strip').innerHTML=t.strip.map((s,k)=>
+   '<div class="'+(k===3||k===6?'hi':'')+'"><b>'+s[0]+'</b>'+s[1]+'</div>').join('');
+ document.getElementById('box').innerHTML=t.box;
+ document.getElementById('foot').innerHTML=t.foot;
+ document.getElementById('zh').className=(l==='zh'?'on':'');
+ document.getElementById('en').className=(l==='en'?'on':'');
+}
+document.getElementById('zh').onclick=()=>render('zh');
+document.getElementById('en').onclick=()=>render('en');
+render('zh');
+</script>
+</body>
+</html>
