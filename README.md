@@ -14,7 +14,7 @@ A single-task, open-ended evaluation for **graphical program synthesis**. The mo
 |---|---|
 | What does the model receive? | One sentence, verbatim from [`exam-a.en.txt`](./exam-a.en.txt); attach nothing else |
 | What do we collect? | Exactly one single-file `.html` containing a looping SVG animation |
-| How is it judged? | 13 observation items + 1 W6 bonus item, 5 veto conditions, 8 frozen frames, by a human judge |
+| How is it judged? | 13 observation items (W6 adds a 14th scored item), 5 veto conditions, 8 frozen frames, by a human judge |
 | How are runs compared? | Same track (`input_track`), language, paper version and time budget only; never across tracks |
 | How open is it? | Exam A, reference answer B, the full item bank, rubric and methodology are all public; **no reference implementation** |
 
