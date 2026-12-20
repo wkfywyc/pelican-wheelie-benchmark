@@ -22,7 +22,7 @@ keywords:
   - SVG animation
   - counterfactual constraint
   - physical reasoning
-  - contamination resistance
+  - contamination monitoring
 authors:
   - name: "Pelican Wheelie Benchmark contributors"
     website: "https://github.com/wkfywyc/pelican-wheelie-benchmark"
