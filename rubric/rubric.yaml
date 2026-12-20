@@ -134,7 +134,7 @@ groups:
 base_score: 80
 base_score_W6: 89
 bonus_cap: 20
-score_formula: "min(100, sum(group_hits) + min(bonus_cap, sum(bonus_hits)))"
+score_formula: "min(100, sum(group_scores) + min(bonus_cap, sum(bonus_points)))"
 hit_count_symbol: H
 hit_count_max: 13
 hit_count_max_W6: 14
