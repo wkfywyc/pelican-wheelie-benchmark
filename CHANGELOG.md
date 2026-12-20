@@ -75,6 +75,10 @@ Versions follow `MAJOR.MINOR.PATCH`; **scores are comparable only within one MAJ
   not publishing the answer key. / **仍不放参考实现**，这是唯一保留项。
 
 ## [Unreleased] / 未发布
+- Clarified `score_formula` wording (`group_scores` / `bonus_points`); no scoring change. /
+  澄清 `score_formula` 术语（组得分 / 加分点），不改变任何计分结果。
+- Corrected stale "contamination resistance" keyword in `CITATION.cff` to "contamination monitoring". /
+  修正 `CITATION.cff` 中与完全开源档口径冲突的关键词。
 - Inter-judge reliability template (Cohen's κ across two judges).
 - Retired-item archive folder.
 - Optional `schema/` JSON Schema validation for `rubric.yaml`.
